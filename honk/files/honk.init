@@ -20,6 +20,11 @@ resolve_paths() {
 	if [ ! -f "$HONK_CONF" ] && [ -f /etc/honk/config.dae ]; then
 		cp /etc/honk/config.dae "$HONK_CONF"
 	fi
+	for dat in geoip.dat geosite.dat; do
+		if [ ! -f "$HONK_DIR/$dat" ] && [ -f "/etc/honk/$dat" ]; then
+			cp "/etc/honk/$dat" "$HONK_DIR/$dat"
+		fi
+	done
 }
 
 start_service() {

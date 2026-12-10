@@ -31,11 +31,13 @@ endef
 
 define Build/Prepare
 	mkdir -p $(PKG_BUILD_DIR)
-	@if [ ! -f "$(CURDIR)/files/honk-core" ]; then \
-		echo "ERROR: $(CURDIR)/files/honk-core not found (should be produced by build-honk job)" >&2; \
-		exit 1; \
-	fi
-	cp $(CURDIR)/files/honk-core $(PKG_BUILD_DIR)/honk-core
+	@for f in honk-core geoip.dat geosite.dat; do \
+		if [ ! -f "$(CURDIR)/files/$$f" ]; then \
+			echo "ERROR: $(CURDIR)/files/$$f not found (should be produced by build-honk job)" >&2; \
+			exit 1; \
+		fi; \
+		cp "$(CURDIR)/files/$$f" "$(PKG_BUILD_DIR)/$$f"; \
+	done
 	chmod +x $(PKG_BUILD_DIR)/honk-core
 endef
 
@@ -52,6 +54,8 @@ define Package/honk/install
 	$(INSTALL_BIN) $(CURDIR)/files/honk.init $(1)/etc/init.d/honk
 	$(INSTALL_DIR) $(1)/etc/honk
 	$(INSTALL_CONF) $(CURDIR)/files/config.dae $(1)/etc/honk/config.dae
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/geoip.dat $(1)/etc/honk/geoip.dat
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/geosite.dat $(1)/etc/honk/geosite.dat
 endef
 
 $(eval $(call BuildPackage,honk))
