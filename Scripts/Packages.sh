@@ -133,6 +133,12 @@ UPDATE_VERSION() {
 #UPDATE_VERSION "软件包名" "测试版，true，可选，默认为否"
 #UPDATE_VERSION "sing-box"
 
+# 内置 honk 透明代理网关包
+if [ -d "$GITHUB_WORKSPACE/honk" ]; then
+	rm -rf ./honk
+	cp -rf "$GITHUB_WORKSPACE/honk" ./honk
+fi
+
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
 	source "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh"
