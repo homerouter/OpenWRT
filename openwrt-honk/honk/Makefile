@@ -41,22 +41,21 @@ define Package/honk/conffiles
 /etc/honk/managed-config.dae
 endef
 
+HONK_REPO:=https://github.com/atpd-project/honk.git
+HONK_BRANCH:=android
+
 define Build/Prepare
+	rm -rf $(PKG_BUILD_DIR)
 	mkdir -p $(PKG_BUILD_DIR)
-	@if [ ! -f "$(CURDIR)/prebuilt/honk-core" ]; then \
-		echo "ERROR: $(CURDIR)/prebuilt/honk-core not found (should be produced by build-honk job)" >&2; \
-		exit 1; \
-	fi
-	cp "$(CURDIR)/prebuilt/honk-core" "$(PKG_BUILD_DIR)/honk-core"
-	chmod +x "$(PKG_BUILD_DIR)/honk-core"
-	@if [ -f "$(CURDIR)/prebuilt/LICENSE" ]; then \
-		cp "$(CURDIR)/prebuilt/LICENSE" "$(PKG_BUILD_DIR)/LICENSE"; \
-	else \
-		printf 'GPL-3.0-only\n' > "$(PKG_BUILD_DIR)/LICENSE"; \
-	fi
+	git clone --depth=1 --single-branch --branch $(HONK_BRANCH) $(HONK_REPO) $(PKG_BUILD_DIR)/src
+	cp $(PKG_BUILD_DIR)/src/LICENSE $(PKG_BUILD_DIR)/LICENSE
+endef
+
+define Build/Configure
 endef
 
 define Build/Compile
+	$(CURDIR)/scripts/build-honk.sh "$(ARCH)" "$(PKG_BUILD_DIR)/src" "$(PKG_BUILD_DIR)/honk-core" "$(DL_DIR)"
 endef
 
 define Package/honk/install

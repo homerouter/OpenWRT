@@ -66,96 +66,8 @@ env:
   WRT_COMMIT_HASH: ${{inputs.WRT_COMMIT_HASH}}
 
 jobs:
-  build-honk-ebpf:
-    name: honk-ebpf (${{inputs.WRT_CONFIG}})
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout honk
-        uses: actions/checkout@v4
-        with:
-          repository: atpd-project/honk
-          ref: android
-      - name: Read eBPF Rust toolchain
-        id: toolchain
-        run: |
-          ebpf=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' crates/honk-ebpf/rust-toolchain.toml)
-          echo "ebpf=$ebpf" >> "$GITHUB_OUTPUT"
-      - name: Install Rust nightly
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: ${{ steps.toolchain.outputs.ebpf }}
-          components: rust-src, llvm-tools-preview
-      - name: Install pinned bpf-linker
-        run: |
-          set -euo pipefail
-          source .github/ci/pins.env
-          sudo apt-get -o Acquire::Retries=5 update
-          sudo apt-get -o Acquire::Retries=5 install -y zstd
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o /tmp/bpf-linker.tar.zst \
-            "https://github.com/aya-rs/bpf-linker/releases/download/v$BPF_LINKER_VERSION/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
-          echo "$BPF_LINKER_SHA256  /tmp/bpf-linker.tar.zst" | sha256sum -c -
-          zstd -dc /tmp/bpf-linker.tar.zst | tar -xf - -C "$CARGO_HOME/bin"
-          bpf-linker --version
-      - name: Build and verify honk-ebpf object
-        working-directory: crates/honk-ebpf
-        env:
-          EBPF_TOOLCHAIN: ${{ steps.toolchain.outputs.ebpf }}
-        run: |
-          set -euo pipefail
-          cargo build --release -Zbuild-std=core --target bpfel-unknown-none
-          sysroot=$(rustc +"$EBPF_TOOLCHAIN" --print sysroot)
-          objcopy=$(find "$sysroot" -name rust-objcopy -type f | head -n 1)
-          object="target/bpfel-unknown-none/release/honk-ebpf"
-          LD_LIBRARY_PATH="$sysroot/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-            "$objcopy" --remove-section='.debug_*' --remove-section='.rel.debug_*' "$object"
-          readelf -S "$object" | grep -q '\.BTF'
-          printf '%s' "$EBPF_TOOLCHAIN" > "${object}.toolchain"
-      - name: Upload honk-ebpf object
-        uses: actions/upload-artifact@v4
-        with:
-          name: honk-ebpf-${{ inputs.WRT_CONFIG }}
-          path: |
-            crates/honk-ebpf/target/bpfel-unknown-none/release/honk-ebpf
-            crates/honk-ebpf/target/bpfel-unknown-none/release/honk-ebpf.toolchain
-          retention-days: 1
-
-  build-honk:
-    name: honk-core (${{inputs.WRT_CONFIG}})
-    needs: build-honk-ebpf
-    runs-on: ${{ startsWith(inputs.WRT_CONFIG, 'X86') && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
-    steps:
-      - name: Checkout honk
-        uses: actions/checkout@v4
-        with:
-          repository: atpd-project/honk
-          ref: android
-      - name: Download honk-ebpf object
-        uses: actions/download-artifact@v4
-        with:
-          name: honk-ebpf-${{ inputs.WRT_CONFIG }}
-          path: crates/honk-ebpf/target/bpfel-unknown-none/release
-      - name: Build static musl honk-core
-        run: |
-          set -euo pipefail
-          ci/build-musl.sh honk-core --no-default-features --features clash-api,native-api,ebpf,rprx,jemalloc
-          case "$(uname -m)" in
-            x86_64) target=x86_64-unknown-linux-musl ;;
-            aarch64|arm64) target=aarch64-unknown-linux-musl ;;
-          esac
-          cp "target/$target/release-musl/honk-core" honk-core
-          ls -lh honk-core
-      - name: Upload honk-core binary and license
-        uses: actions/upload-artifact@v4
-        with:
-          name: honk-core-${{ inputs.WRT_CONFIG }}
-          path: |
-            honk-core
-            LICENSE
-          retention-days: 1
-
   core:
     name: ${{inputs.WRT_SOURCE}}
-    needs: build-honk
     runs-on: ubuntu-24.04
     outputs:
       cache_prefix: ${{steps.initialize-values.outputs.cache_prefix}}
@@ -284,15 +196,8 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Download Prebuilt honk-core
-        uses: actions/download-artifact@v4
-        with:
-          name: honk-core-${{ inputs.WRT_CONFIG }}
-          path: openwrt-honk/honk/prebuilt
-
       - name: Custom Packages
         run: |
-          chmod +x "$GITHUB_WORKSPACE/openwrt-honk/honk/prebuilt/honk-core"
           cd ./wrt/package/
 
           $GITHUB_WORKSPACE/Scripts/Packages.sh
