@@ -11,13 +11,15 @@ PKG_MAINTAINER:=atpd-project
 
 include $(INCLUDE_DIR)/package.mk
 
+RSTRIP:=:
+
 define Package/honk
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
   TITLE:=honk eBPF transparent proxy gateway
   URL:=https://github.com/atpd-project/honk
-  DEPENDS:=+ca-bundle +kmod-nft-queue +kmod-nft-tproxy +kmod-nft-socket
+  DEPENDS:=+ca-bundle +ip-full +kmod-sched-core +kmod-sched-bpf +kmod-veth +kmod-nft-queue +kmod-nft-tproxy +kmod-nft-socket
 endef
 
 define Package/honk/description
