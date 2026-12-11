@@ -5,7 +5,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=honk
-PKG_VERSION:=0.1.0-beta.14
+PKG_VERSION:=0.1.0-beta.15
 PKG_RELEASE:=1
 
 PKG_LICENSE:=GPL-3.0-only
@@ -42,12 +42,12 @@ define Package/honk/conffiles
 endef
 
 HONK_REPO:=https://github.com/atpd-project/honk.git
-HONK_BRANCH:=android
+HONK_REF:=v$(PKG_VERSION)
 
 define Build/Prepare
 	rm -rf $(PKG_BUILD_DIR)
 	mkdir -p $(PKG_BUILD_DIR)
-	git clone --depth=1 --single-branch --branch $(HONK_BRANCH) $(HONK_REPO) $(PKG_BUILD_DIR)/src
+	git clone --depth=1 --single-branch --branch $(HONK_REF) $(HONK_REPO) $(PKG_BUILD_DIR)/src
 	cp $(PKG_BUILD_DIR)/src/LICENSE $(PKG_BUILD_DIR)/LICENSE
 endef
 
