@@ -144,25 +144,13 @@ jobs:
           esac
           cp "target/$target/release-musl/honk-core" honk-core
           ls -lh honk-core
-      - name: Fetch verified geoip.dat and geosite.dat
-        run: |
-          set -euo pipefail
-          source .github/ci/pins.env
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o geosite.dat \
-            "https://github.com/v2fly/domain-list-community/releases/download/$GEOSITE_TAG/dlc.dat"
-          echo "$GEOSITE_SHA256  geosite.dat" | sha256sum -c -
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o geoip.dat \
-            "https://github.com/v2fly/geoip/releases/download/$GEOIP_TAG/geoip.dat"
-          echo "$GEOIP_SHA256  geoip.dat" | sha256sum -c -
-          ls -lh geoip.dat geosite.dat
-      - name: Upload honk-core binary and geodata
+      - name: Upload honk-core binary and license
         uses: actions/upload-artifact@v4
         with:
           name: honk-core-${{ inputs.WRT_CONFIG }}
           path: |
             honk-core
-            geoip.dat
-            geosite.dat
+            LICENSE
           retention-days: 1
 
   core:
@@ -300,11 +288,11 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: honk-core-${{ inputs.WRT_CONFIG }}
-          path: honk/files
+          path: openwrt-honk/honk/prebuilt
 
       - name: Custom Packages
         run: |
-          chmod +x "$GITHUB_WORKSPACE/honk/files/honk-core"
+          chmod +x "$GITHUB_WORKSPACE/openwrt-honk/honk/prebuilt/honk-core"
           cd ./wrt/package/
 
           $GITHUB_WORKSPACE/Scripts/Packages.sh
