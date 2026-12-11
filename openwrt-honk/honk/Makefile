@@ -5,7 +5,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=honk
-PKG_VERSION:=0.1.0-beta.15
+PKG_VERSION:=0.1.0_beta15
 PKG_RELEASE:=1
 
 PKG_LICENSE:=GPL-3.0-only
@@ -29,7 +29,7 @@ endef
 
 define Package/honk/description
   Honk transparent proxy core built from atpd-project/honk
-  (static musl binary with embedded eBPF, jemalloc, Clash & Native API).
+  (static musl binary with embedded eBPF, Clash & Native API).
 endef
 
 define Package/honk/conffiles
@@ -42,7 +42,7 @@ define Package/honk/conffiles
 endef
 
 HONK_REPO:=https://github.com/atpd-project/honk.git
-HONK_REF:=v$(PKG_VERSION)
+HONK_REF:=v0.1.0-beta.15
 
 define Build/Prepare
 	rm -rf $(PKG_BUILD_DIR)
