@@ -54,13 +54,14 @@ fi
 
 # 2. Ensure Zig 0.14.1 (cached in DL_DIR)
 ZIG_VERSION="0.14.1"
-ZIG_DIR="$TOOLS_DIR/zig-linux-x86_64-$ZIG_VERSION"
+ZIG_DIR="$TOOLS_DIR/zig-x86_64-linux-$ZIG_VERSION"
 if [ ! -x "$ZIG_DIR/zig" ]; then
-    ZIG_TAR="$TOOLS_DIR/zig-linux-x86_64-$ZIG_VERSION.tar.xz"
+    ZIG_TAR="$TOOLS_DIR/zig-x86_64-linux-$ZIG_VERSION.tar.xz"
     test -f "$ZIG_TAR" || curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 \
-        -o "$ZIG_TAR" "https://ziglang.org/download/$ZIG_VERSION/zig-linux-x86_64-$ZIG_VERSION.tar.xz"
+        -o "$ZIG_TAR" "https://ziglang.org/download/$ZIG_VERSION/zig-x86_64-linux-$ZIG_VERSION.tar.xz"
     tar -xJf "$ZIG_TAR" -C "$TOOLS_DIR"
 fi
+test -x "$ZIG_DIR/zig"
 ln -sf "$ZIG_DIR/zig" "$TOOLS_DIR/bin/zig"
 
 # 3. Ensure pinned bpf-linker (cached in DL_DIR)
