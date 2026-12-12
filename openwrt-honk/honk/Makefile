@@ -5,7 +5,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=honk
-PKG_VERSION:=0.1.0_beta15
+PKG_VERSION:=0.1.0_beta17
 PKG_RELEASE:=1
 
 PKG_LICENSE:=GPL-3.0-only
@@ -42,7 +42,7 @@ define Package/honk/conffiles
 endef
 
 HONK_REPO:=https://github.com/atpd-project/honk.git
-HONK_REF:=v0.1.0-beta.15
+HONK_REF:=v0.1.0-beta.17
 
 define Build/Prepare
 	rm -rf $(PKG_BUILD_DIR)
