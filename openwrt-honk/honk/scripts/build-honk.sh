@@ -14,6 +14,21 @@ SRC_DIR="$2"
 OUT_BIN="$3"
 DL_DIR="$4"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PKG_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# Apply OpenWrt packaging patches idempotently onto cloned honk source.
+if [ -d "$PKG_DIR/patches" ]; then
+    for patch in "$PKG_DIR"/patches/*.patch; do
+        [ -f "$patch" ] || continue
+        if git -C "$SRC_DIR" apply --reverse --check "$patch" >/dev/null 2>&1; then
+            echo "Patch already applied: $(basename "$patch")"
+        else
+            echo "Applying patch: $(basename "$patch")"
+            git -C "$SRC_DIR" apply --check "$patch"
+            git -C "$SRC_DIR" apply "$patch"
+        fi
+    done
+fi
 
 # Isolate Cargo/CMake/Zig from OpenWrt cross-build environment variables.
 unset CC CXX AR LD AS NM RANLIB STRIP CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
