@@ -84,6 +84,7 @@ cp -f "$GITHUB_WORKSPACE/mihomo/Makefile" ./OpenWrt-nikki/mihomo-meta/Makefile
 rm -rf ./mihomo
 
 UPDATE_PACKAGE "luci-app-athena-led" "NONGFAH/luci-app-athena-led" "main"
+UPDATE_PACKAGE "luci-app-sidestore-loopback" "taney/luci-app-sidestore-loopback" "main"
 UPDATE_PACKAGE "luci-app-store" "linkease/istore" "main"
 UPDATE_PACKAGE "sqm-scripts-nss" "qosmio/sqm-scripts-nss" "main"
 #UPDATE_PACKAGE "sqm-scripts-nss" "JuliusBairaktaris/nss-packages" "edma-nss" "pkg"
